@@ -1,0 +1,23 @@
+# Routing per domain:
+#   /api/*  -> that domain's API server
+#   everything else -> that domain's client
+
+jish.site {
+    handle /api/* {
+        reverse_proxy main-api:8080
+    }
+
+    handle {
+        reverse_proxy main-client:80
+    }
+}
+
+craft.jish.site {
+    handle /api/* {
+        reverse_proxy craft-api:8080
+    }
+
+    handle {
+        reverse_proxy craft-client:80
+    }
+}

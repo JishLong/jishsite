@@ -1,0 +1,57 @@
+name: jish-server
+
+# Each domain has a client (static frontend) and an API server.
+# Only Caddy publishes ports. Everything else is reachable only on the `web` network.
+
+services:
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - main-client
+      - main-api
+      - craft-client
+      - craft-api
+    networks:
+      - web
+
+  main-client:
+    build: ./apps/main/client
+    restart: unless-stopped
+    networks:
+      - web
+
+  main-api:
+    build: ./apps/main/api
+    restart: unless-stopped
+    env_file: .env
+    networks:
+      - web
+
+  craft-client:
+    build: ./apps/craft/client
+    restart: unless-stopped
+    networks:
+      - web
+
+  craft-api:
+    build: ./apps/craft/api
+    restart: unless-stopped
+    env_file: .env
+    networks:
+      - web
+
+volumes:
+  caddy_data:
+  caddy_config:
+
+networks:
+  web:
